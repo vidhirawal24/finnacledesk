@@ -12,7 +12,7 @@ from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 from langsmith import traceable
-from tenacity import retry, stop_after_attempt, wait_exponential
+from tenacity import retry, stop_after_attempt, wait_exponential, retry_if_exception
 
 load_dotenv()  # the keys come from .env; never print them
 
@@ -23,10 +23,8 @@ logging.getLogger("httpcore").setLevel(logging.WARNING)
 
 MODEL_NAME = "gemini-3.5-flash-lite"
 
-
 class GeminiAPIError(Exception):
     """Raised when Gemini still fails after the retries. handler.py turns it into a friendly reply."""
-
 
 # Given: LangSmith records each call as an AI step, with its model, tokens and cost.
 # It reads the token counts from the "usage_metadata" in the dict you return.
@@ -49,4 +47,48 @@ def call_gemini(message_text: str, system_instruction: str) -> dict:
       usage_metadata (prompt_token_count, candidates_token_count, total_token_count);
     - duration: the seconds the call took, including any retries.
     """
-    raise NotImplementedError("Module 1: fill in call_gemini()")
+    # Step 1: Start timing
+    start_time = time.time()
+
+    # Step 2: Define retry-wrapped API call helper function
+    @retry(
+        stop=stop_after_attempt(3),
+        wait=wait_exponential(multiplier=1, min=1, max=4),
+        retry=retry_if_exception(lambda e: "overload" in str(e).lower() or "503" in str(e) or "429" in str(e))
+    )
+    def _make_api_call():
+        client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+        response = client.models.generate_content(
+            model=MODEL_NAME,
+            contents=message_text,
+            config=types.GenerateContentConfig(system_instruction=system_instruction)
+        )
+        return response
+
+    # Step 3: Execute the API call with error handling
+    try:
+        response = _make_api_call()
+    except Exception as e:
+        # Log the actual error before converting to GeminiAPIError
+        logger.error(f"API call failed after retries: {type(e).__name__}: {e}")
+        raise GeminiAPIError("Failed to reach Gemini after 3 attempts")
+
+    # Step 4: Extract response data
+    reply = response.text if hasattr(response, 'text') and response.text else ""
+
+    usage_metadata = {
+        "input_tokens": response.usage_metadata.prompt_token_count,
+        "output_tokens": response.usage_metadata.candidates_token_count,
+        "total_tokens": response.usage_metadata.total_token_count
+    }
+
+    # Step 5: Calculate duration
+    end_time = time.time()
+    duration = end_time - start_time
+
+    # Step 6: Return the result dictionary
+    return {
+        "reply": reply,
+        "usage_metadata": usage_metadata,
+        "duration": duration
+    }
