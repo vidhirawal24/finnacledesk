@@ -36,10 +36,10 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 For each question, write two or three sentences in your own words, with one real number or file name from your build.
 
 1.  Module 1:  architecture has chat page-the user interface, server-recieves the http request, handler-decides what to do with the message and Gemini client-talks to the API with retries.    
-2. 
+2. Module 2: The citations show which handbook rules the search actually found (like FIN-001), and found_rule_ids() removes any rule ID the AI makes up (like FIN-099) so only verified sources appear.
 3. 
 4. Module 1: Three tries with 1s, 2s, 4s waits, then show "I'm having trouble connecting" message to user.
 5. Module 1: Only the question and system instruction go to Gemini; keys stay in .env; employee ID comes from the UI separately, not from the message text.
-6. 
-7. Module 1: 86 tokens, 2.68 seconds shown under each reply; LangSmith calculates dollar cost.
-8. 
+6. Module 2: Vector embeddings with cosine similarity - converts questions and handbook rules into numerical vectors so we can mathematically find the most similar rules by measuring the angle between vectors, enabling semantic search that understands meaning instead of just matching keywords.
+7. Module 1: 86 tokens, 2.68 seconds shown under each reply; LangSmith calculates dollar cost. Module 2: One answer takes about 1-2 seconds (0.7s for embedding the question + 0.7-1.5s for Gemini to generate the reply) and uses roughly 200-400 tokens total (handbook passages in the prompt plus the generated answer), though exact cost depends on how many rules match the question.
+8. Module 2: I built three functions (split_into_rules, search, found_rule_ids) that enable RAG over the Finance handbook, following the G.U.I.D.E. workflow documented in guide-docs/ with requirements, execution plans, and test reports at each stage before writing any code.
