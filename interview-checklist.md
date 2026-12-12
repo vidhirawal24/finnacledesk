@@ -35,11 +35,11 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 
 For each question, write two or three sentences in your own words, with one real number or file name from your build.
 
-1.
-2.
-3.
-4.
-5.
-6.
-7.
-8.
+1.  Module 1:  architecture has chat page-the user interface, server-recieves the http request, handler-decides what to do with the message and Gemini client-talks to the API with retries.    
+2. 
+3. 
+4. Module 1: Three tries with 1s, 2s, 4s waits, then show "I'm having trouble connecting" message to user.
+5. Module 1: Only the question and system instruction go to Gemini; keys stay in .env; employee ID comes from the UI separately, not from the message text.
+6. 
+7. Module 1: 86 tokens, 2.68 seconds shown under each reply; LangSmith calculates dollar cost.
+8. 
