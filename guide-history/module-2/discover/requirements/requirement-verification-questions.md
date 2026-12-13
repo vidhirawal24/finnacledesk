@@ -10,7 +10,7 @@ D. Other (please describe)
 
 **Why:** The docstring says "from the end of its heading", and the test checks that FIN-001's text doesn't contain "FIN-003", confirming we must stop before the next rule starts. This prevents one rule from swallowing another.
 
-[Answer]:
+[Answer]: b From the end of its heading to the next rule heading, or to the end of the handbook
 
 ---
 
@@ -25,8 +25,8 @@ D. Other (please describe)
 **Why:** "Kept between 0 and 1" suggests we enforce the bounds. Clamping is safer than crashing, and matches the test expectation that all scores are in [0.0, 1.0].
 
 [Answer]:
+b and c
 
----
 
 ## Question 3: Rule ID extraction order
 When the reply mentions multiple rule IDs, some found by search and some made-up, we keep only the found ones "in the order the reply first names them". If the reply says "Per FIN-001 and FIN-003, see also FIN-001", should we:
@@ -38,7 +38,7 @@ D. Other (please describe)
 
 **Why:** "In the order the reply first names them" implies preserving mention order, and deduplication is standard for citation lists (you don't cite FIN-001 twice). The test shows this pattern.
 
-[Answer]:
+[Answer]:  a
 
 ---
 
@@ -52,7 +52,7 @@ D. Other (please describe)
 
 **Why:** The handler already checks `if passages:` and falls back to the non-RAG path. Returning an empty list is the simplest contract and lets the desk degrade gracefully.
 
-[Answer]:
+[Answer]: a
 
 ---
 
@@ -73,7 +73,7 @@ D. Other (please describe)
 
 **Why:** The docstring explicitly says `f"{rule_id} {title}\n\n{text}"`, and this is what gets embedded. The test checks that full_content starts with "FIN-001 Meals".
 
-[Answer]:
+[Answer]: a
 
 ---
 
@@ -87,7 +87,7 @@ D. Other (please describe)
 
 **Why:** Live tests use the real API key and index. The workflow says to run `uv run pytest tests/test_module2.py` where "the live test is skipped", confirming we develop against the fake index and verify with the real one at the end.
 
-[Answer]:
+[Answer]: a
 
 ---
 
