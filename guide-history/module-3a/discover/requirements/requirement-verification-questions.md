@@ -75,3 +75,6 @@ D. Other (please describe)
 **Recommended: B** — In a learning environment, it's better to surface data quality issues immediately rather than silently skipping them.
 
 [Answer]:  B. Raise an error immediately if the CSV contains malformed rows, missing required fields, or invalid dates. Do not silently skip invalid data.
+
+
+for newewst first do sorting by expense_date (expense occuring date)
