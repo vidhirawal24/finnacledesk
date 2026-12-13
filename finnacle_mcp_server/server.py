@@ -5,8 +5,10 @@ the tool's name, its description (the docstring) and its inputs (the parameters)
 so write the description for the model: what the tool returns, and in what format.
 """
 
+import csv
 import json
 import logging
+from pathlib import Path
 from typing import Annotated
 
 from dotenv import load_dotenv
@@ -52,3 +54,56 @@ def search_handbook(
 
 
 # Module 3a: add the get_my_expense_claims tool below this line.
+
+
+class GetMyExpenseClaimsInput(BaseModel):
+    """The checked input of get_my_expense_claims. No fields: the tool takes no input."""
+    pass
+
+
+@mcp.tool()
+def get_my_expense_claims(ctx: Context) -> str:
+    """Get the expense claims of the employee who is asking.
+
+    Input: none. This tool takes no parameters. The employee is identified from the system context.
+    
+    Returns: a JSON list of the employee's expense claims, sorted newest first (by expense date).
+    Each claim has these fields:
+    - claim_id: the claim ID, for example "EXP-0033"
+    - employee_id: the employee who submitted it, for example "E017"
+    - expense_date: the date of the expense, in YYYY-MM-DD format, for example "2026-12-07"
+    - vendor: the vendor name, for example "The Bay Leaf"
+    - category: expense category, for example "client_entertainment" or "meal"
+    - amount: the amount in rupees, as a number, for example 4200
+    - status: "pending" or "approved"
+    - decided_by: who approved it (empty string if still pending)
+    - submitted_on: when the claim was submitted, in YYYY-MM-DD format, for example "2026-12-08"
+    
+    If the employee has no claims, returns an empty list [].
+    """
+    asker_id = getattr(ctx.request_context.meta, "asker_id", None)
+    
+    if asker_id is None:
+        raise ValueError("Missing asker_id in request metadata")
+    
+    logger.info("get_my_expense_claims called by %s", asker_id)
+    
+    # Construct path to expense_claims.csv
+    csv_path = Path(__file__).parent.parent / "data" / "expense_claims.csv"
+    
+    if not csv_path.exists():
+        raise FileNotFoundError(f"Expense claims data file not found: {csv_path}")
+    
+    # Read and filter claims
+    claims = []
+    with open(csv_path, "r", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            if row["employee_id"] == asker_id:
+                claims.append(row)
+    
+    # Sort by expense_date descending (newest first)
+    claims_sorted = sorted(claims, key=lambda c: c["expense_date"], reverse=True)
+    
+    return json.dumps(claims_sorted, ensure_ascii=False)
+
